@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FindClinic Korea — Your Gateway to Korean Healthcare</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --teal: #0B9E8E;
+  --teal-light: #E6F7F5;
+  --teal-dark: #087A6D;
+  --coral: #F26B5B;
+  --navy: #1A2E44;
+  --cream: #FAFAF8;
+  --gray: #6B7280;
+  --light: #F3F4F6;
+  --white: #ffffff;
+  --radius: 16px;
+  --shadow: 0 8px 32px rgba(11,158,142,0.10);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--cream);
+  color: var(--navy);
+  overflow-x: hidden;
+}
+
+/* NAV */
+nav {
+  position: fixed; top:0; left:0; right:0; z-index:100;
+  display:flex; align-items:center; justify-content:space-between;
+  padding: 18px 6%;
+  background: rgba(255,255,255,0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(11,158,142,0.08);
+  transition: box-shadow 0.3s;
+}
+nav.scrolled { box-shadow: 0 4px 24px rgba(26,46,68,0.08); }
+.logo {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.5rem;
+  color: var(--teal);
+  font-weight:700;
+  letter-spacing:-0.5px;
+}
+.logo span { color: var(--coral); }
+.nav-links { display:flex; gap:2.2rem; list-style:none; }
+.nav-links a {
+  color: var(--navy); text-decoration:none;
+  font-size:0.92rem; font-weight:500; letter-spacing:0.02em;
+  transition: color 0.2s;
+}
+.nav-links a:hover { color: var(--teal); }
+.nav-cta {
+  background: var(--teal); color: var(--white);
+  border:none; padding: 10px 22px; border-radius:50px;
+  font-size:0.9rem; font-weight:600; cursor:pointer;
+  transition: background 0.2s, transform 0.15s;
+  text-decoration:none;
+}
+.nav-cta:hover { background: var(--teal-dark); transform:translateY(-1px); }
+.hamburger { display:none; flex-direction:column; gap:5px; cursor:pointer; }
+.hamburger span { width:24px; height:2px; background:var(--navy); border-radius:2px; }
+
+/* HERO */
+.hero {
+  min-height: 100vh;
+  display:flex; align-items:center;
+  padding: 120px 6% 80px;
+  position: relative;
+  overflow: hidden;
+}
+.hero-bg {
+  position:absolute; inset:0; z-index:0;
+  background: linear-gradient(135deg, #E6F7F5 0%, #FFF8F6 50%, #EFF6FF 100%);
+}
+.hero-blob {
+  position:absolute; border-radius:50%; filter:blur(60px); opacity:0.35;
+}
+.blob1 { width:500px; height:500px; background:var(--teal); top:-100px; right:-100px; }
+.blob2 { width:350px; height:350px; background:var(--coral); bottom:-50px; left:10%; }
+.hero-content { position:relative; z-index:1; max-width:620px; }
+.hero-badge {
+  display:inline-flex; align-items:center; gap:8px;
+  background: var(--white); border:1px solid var(--teal-light);
+  padding:7px 16px; border-radius:50px; margin-bottom:1.8rem;
+  font-size:0.82rem; font-weight:600; color:var(--teal);
+  box-shadow: 0 2px 12px rgba(11,158,142,0.12);
+}
+.badge-dot { width:7px; height:7px; background:var(--teal); border-radius:50%; animation:pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.4;} }
+.hero h1 {
+  font-family:'Playfair Display', serif;
+  font-size: clamp(2.4rem, 5vw, 3.6rem);
+  line-height: 1.15;
+  color: var(--navy);
+  margin-bottom: 1.4rem;
+}
+.hero h1 em { color:var(--teal); font-style:normal; }
+.hero p {
+  font-size:1.1rem; color:var(--gray);
+  line-height:1.75; margin-bottom:2.4rem; font-weight:300;
+}
+.hero-actions { display:flex; gap:1rem; flex-wrap:wrap; }
+.btn-primary {
+  background:var(--teal); color:var(--white);
+  padding:14px 32px; border-radius:50px; border:none;
+  font-size:1rem; font-weight:600; cursor:pointer;
+  transition: all 0.2s; text-decoration:none; display:inline-block;
+  box-shadow: 0 6px 24px rgba(11,158,142,0.3);
+}
+.btn-primary:hover { background:var(--teal-dark); transform:translateY(-2px); box-shadow:0 10px 32px rgba(11,158,142,0.4); }
+.btn-secondary {
+  background:transparent; color:var(--navy);
+  padding:14px 32px; border-radius:50px;
+  border:2px solid rgba(26,46,68,0.15);
+  font-size:1rem; font-weight:600; cursor:pointer;
+  transition:all 0.2s; text-decoration:none; display:inline-block;
+}
+.btn-secondary:hover { border-color:var(--teal); color:var(--teal); }
+.hero-stats {
+  position:absolute; right:6%; bottom:15%;
+  display:flex; flex-direction:column; gap:1rem; z-index:1;
+}
+.stat-card {
+  background:var(--white); border-radius:var(--radius);
+  padding:18px 24px; box-shadow:var(--shadow);
+  text-align:center; min-width:140px;
+  animation: floatUp 3s ease-in-out infinite;
+}
+.stat-card:nth-child(2) { animation-delay:1s; }
+.stat-card:nth-child(3) { animation-delay:2s; }
+@keyframes floatUp { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-6px);} }
+.stat-num { font-family:'Playfair Display',serif; font-size:1.8rem; color:var(--teal); font-weight:700; }
+.stat-label { font-size:0.78rem; color:var(--gray); margin-top:2px; font-weight:500; }
+
+/* HOW IT WORKS */
+.section { padding: 90px 6%; }
+.section-tag {
+  display:inline-block; background:var(--teal-light); color:var(--teal);
+  padding:5px 14px; border-radius:50px; font-size:0.8rem; font-weight:600;
+  margin-bottom:1rem; letter-spacing:0.05em; text-transform:uppercase;
+}
+.section-title {
+  font-family:'Playfair Display',serif;
+  font-size:clamp(1.8rem, 3.5vw, 2.6rem);
+  color:var(--navy); margin-bottom:1rem; line-height:1.25;
+}
+.section-sub { color:var(--gray); font-size:1rem; max-width:520px; line-height:1.7; font-weight:300; }
+.steps-grid {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+  gap:2rem; margin-top:3.5rem;
+}
+.step-card {
+  background:var(--white); border-radius:var(--radius);
+  padding:2.5rem 2rem; position:relative;
+  box-shadow: 0 4px 20px rgba(26,46,68,0.06);
+  transition: transform 0.25s, box-shadow 0.25s;
+}
+.step-card:hover { transform:translateY(-6px); box-shadow:var(--shadow); }
+.step-num {
+  font-family:'Playfair Display',serif; font-size:3rem; font-weight:700;
+  color:var(--teal-light); line-height:1; margin-bottom:1.2rem;
+  -webkit-text-stroke:2px var(--teal);
+}
+.step-icon { font-size:2rem; margin-bottom:1rem; }
+.step-card h3 { font-size:1.1rem; font-weight:600; margin-bottom:0.7rem; color:var(--navy); }
+.step-card p { font-size:0.92rem; color:var(--gray); line-height:1.7; }
+.step-arrow {
+  position:absolute; top:50%; right:-1.5rem;
+  transform:translateY(-50%); color:var(--teal); font-size:1.4rem; z-index:1;
+}
+
+/* SPECIALTIES */
+.specialties { background:var(--navy); padding:90px 6%; }
+.specialties .section-title { color:var(--white); }
+.specialties .section-sub { color:rgba(255,255,255,0.6); }
+.specialties .section-tag { background:rgba(11,158,142,0.2); }
+.spec-grid {
+  display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr));
+  gap:1.2rem; margin-top:3rem;
+}
+.spec-card {
+  background:rgba(255,255,255,0.05);
+  border:1px solid rgba(255,255,255,0.1);
+  border-radius:var(--radius); padding:2rem 1.5rem;
+  text-align:center; cursor:pointer;
+  transition: all 0.25s;
+}
+.spec-card:hover {
+  background:var(--teal); border-color:var(--teal);
+  transform:translateY(-4px);
+}
+.spec-card:hover .spec-name { color:var(--white); }
+.spec-card:hover .spec-desc { color:rgba(255,255,255,0.8); }
+.spec-emoji { font-size:2.2rem; margin-bottom:0.8rem; display:block; }
+.spec-name { color:var(--white); font-weight:600; font-size:0.95rem; margin-bottom:0.4rem; }
+.spec-desc { color:rgba(255,255,255,0.5); font-size:0.8rem; line-height:1.5; }
+
+/* WHY KOREA */
+.why { background:var(--white); }
+.why-grid { display:grid; grid-template-columns:1fr 1fr; gap:4rem; align-items:center; }
+.why-visual {
+  background:linear-gradient(135deg, var(--teal-light), #EFF6FF);
+  border-radius:24px; padding:3rem;
+  display:grid; grid-template-columns:1fr 1fr; gap:1.2rem;
+}
+.why-badge {
+  background:var(--white); border-radius:var(--radius);
+  padding:1.5rem; text-align:center;
+  box-shadow:0 4px 16px rgba(11,158,142,0.1);
+}
+.why-badge .big { font-family:'Playfair Display',serif; font-size:2rem; color:var(--teal); font-weight:700; }
+.why-badge .label { font-size:0.78rem; color:var(--gray); margin-top:4px; }
+.why-list { display:flex; flex-direction:column; gap:1.4rem; margin-top:2rem; }
+.why-item { display:flex; gap:1rem; align-items:flex-start; }
+.why-icon {
+  width:44px; height:44px; background:var(--teal-light);
+  border-radius:12px; display:flex; align-items:center; justify-content:center;
+  font-size:1.2rem; flex-shrink:0;
+}
+.why-item h4 { font-size:0.95rem; font-weight:600; margin-bottom:0.3rem; }
+.why-item p { font-size:0.85rem; color:var(--gray); line-height:1.6; }
+
+/* PARTNERS */
+.partners { background:var(--light); }
+.partners-coming {
+  margin-top:3rem; text-align:center;
+  background:var(--white); border-radius:24px; padding:4rem 2rem;
+  border:2px dashed rgba(11,158,142,0.25);
+}
+.coming-icon { font-size:3rem; margin-bottom:1rem; }
+.coming-title { font-family:'Playfair Display',serif; font-size:1.5rem; color:var(--navy); margin-bottom:0.7rem; }
+.coming-sub { color:var(--gray); font-size:0.95rem; max-width:420px; margin:0 auto; line-height:1.7; }
+.partner-categories {
+  display:flex; flex-wrap:wrap; gap:0.8rem;
+  justify-content:center; margin-top:2rem;
+}
+.partner-tag {
+  background:var(--teal-light); color:var(--teal);
+  padding:8px 18px; border-radius:50px; font-size:0.85rem; font-weight:500;
+}
+
+/* CONTACT */
+.contact-section { background:var(--cream); }
+.contact-grid { display:grid; grid-template-columns:1fr 1.2fr; gap:4rem; align-items:start; margin-top:3rem; }
+.contact-info h3 { font-family:'Playfair Display',serif; font-size:1.6rem; margin-bottom:1rem; }
+.contact-info p { color:var(--gray); line-height:1.75; margin-bottom:2rem; font-size:0.95rem; }
+.contact-methods { display:flex; flex-direction:column; gap:1rem; }
+.contact-method {
+  display:flex; align-items:center; gap:1rem;
+  background:var(--white); border-radius:var(--radius);
+  padding:1rem 1.4rem;
+  box-shadow:0 2px 10px rgba(26,46,68,0.06);
+}
+.method-icon { font-size:1.4rem; }
+.method-label { font-size:0.78rem; color:var(--gray); }
+.method-value { font-size:0.92rem; font-weight:600; color:var(--navy); }
+
+/* FORM */
+.contact-form {
+  background:var(--white); border-radius:24px;
+  padding:2.5rem; box-shadow:0 8px 40px rgba(26,46,68,0.08);
+}
+.form-title { font-size:1.2rem; font-weight:600; margin-bottom:1.8rem; color:var(--navy); }
+.form-group { margin-bottom:1.2rem; }
+.form-row { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+label { display:block; font-size:0.82rem; font-weight:600; color:var(--navy); margin-bottom:0.4rem; }
+input, select, textarea {
+  width:100%; padding:12px 16px;
+  border:1.5px solid var(--light); border-radius:10px;
+  font-family:'DM Sans',sans-serif; font-size:0.92rem; color:var(--navy);
+  background:var(--cream); transition:border-color 0.2s;
+  outline:none;
+}
+input:focus, select:focus, textarea:focus { border-color:var(--teal); background:var(--white); }
+textarea { resize:vertical; min-height:100px; }
+.submit-btn {
+  width:100%; background:var(--teal); color:var(--white);
+  padding:14px; border:none; border-radius:50px;
+  font-size:1rem; font-weight:600; cursor:pointer;
+  transition:all 0.2s; margin-top:0.5rem;
+  box-shadow:0 6px 24px rgba(11,158,142,0.3);
+}
+.submit-btn:hover { background:var(--teal-dark); transform:translateY(-2px); }
+.form-success {
+  display:none; text-align:center; padding:2rem;
+  color:var(--teal); font-weight:500;
+}
+
+/* FAQ */
+.faq { background:var(--white); }
+.faq-grid { max-width:720px; margin:3rem auto 0; }
+.faq-item {
+  border-bottom:1px solid var(--light);
+  padding:1.4rem 0;
+}
+.faq-q {
+  display:flex; justify-content:space-between; align-items:center;
+  cursor:pointer; font-weight:600; font-size:0.98rem;
+  color:var(--navy); gap:1rem;
+}
+.faq-q span { color:var(--teal); font-size:1.2rem; transition:transform 0.3s; }
+.faq-a {
+  max-height:0; overflow:hidden; transition:max-height 0.35s ease;
+  color:var(--gray); font-size:0.9rem; line-height:1.75;
+}
+.faq-item.open .faq-a { max-height:200px; padding-top:0.8rem; }
+.faq-item.open .faq-q span { transform:rotate(45deg); }
+
+/* FOOTER */
+footer {
+  background:var(--navy); color:rgba(255,255,255,0.7);
+  padding:60px 6% 30px;
+}
+.footer-top {
+  display:grid; grid-template-columns:1.5fr 1fr 1fr;
+  gap:3rem; margin-bottom:3rem;
+}
+.footer-brand .logo { color:var(--white); margin-bottom:1rem; display:block; }
+.footer-brand p { font-size:0.88rem; line-height:1.7; max-width:280px; }
+.footer-col h4 { color:var(--white); font-size:0.9rem; margin-bottom:1.2rem; }
+.footer-col a {
+  display:block; color:rgba(255,255,255,0.6); text-decoration:none;
+  font-size:0.85rem; margin-bottom:0.6rem; transition:color 0.2s;
+}
+.footer-col a:hover { color:var(--teal); }
+.footer-bottom {
+  border-top:1px solid rgba(255,255,255,0.1); padding-top:1.5rem;
+  display:flex; justify-content:space-between; align-items:center;
+  font-size:0.82rem;
+}
+
+/* CHAT FLOAT */
+.chat-float {
+  position:fixed; bottom:28px; right:28px; z-index:999;
+  width:56px; height:56px; background:var(--teal);
+  border-radius:50%; display:flex; align-items:center; justify-content:center;
+  font-size:1.5rem; cursor:pointer; box-shadow:0 6px 24px rgba(11,158,142,0.4);
+  transition:transform 0.2s;
+}
+.chat-float:hover { transform:scale(1.1); }
+
+/* MOBILE */
+@media(max-width:900px){
+  .hero-stats { display:none; }
+  .why-grid { grid-template-columns:1fr; }
+  .contact-grid { grid-template-columns:1fr; }
+  .footer-top { grid-template-columns:1fr 1fr; }
+  .step-arrow { display:none; }
+  .form-row { grid-template-columns:1fr; }
+}
+@media(max-width:640px){
+  .nav-links { display:none; }
+  .hamburger { display:flex; }
+  .footer-top { grid-template-columns:1fr; }
+  .hero h1 { font-size:2.2rem; }
+  .why-visual { grid-template-columns:1fr 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="navbar">
+  <div class="logo">Find<span>Clinic</span> 🔍</div>
+  <ul class="nav-links">
+    <li><a href="#how">How It Works</a></li>
+    <li><a href="#specialties">Specialties</a></li>
+    <li><a href="#why">Why Korea</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <a href="#contact" class="nav-cta">Free Consultation</a>
+  <div class="hamburger" onclick="toggleMenu()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg">
+    <div class="hero-blob blob1"></div>
+    <div class="hero-blob blob2"></div>
+  </div>
+  <div class="hero-content">
+    <div class="hero-badge">
+      <div class="badge-dot"></div>
+      Korea's #1 Medical Tourism Connector
+    </div>
+    <h1>Find Your Perfect <em>Korean Hospital</em> — Effortlessly</h1>
+    <p>We connect international patients with the right Korean specialists, clinics, and hospitals. No concierge fees. Just the right match for your medical needs.</p>
+    <div class="hero-actions">
+      <a href="#contact" class="btn-primary">Get Matched Now</a>
+      <a href="#how" class="btn-secondary">How It Works</a>
+    </div>
+  </div>
+  <div class="hero-stats">
+    <div class="stat-card">
+      <div class="stat-num">50+</div>
+      <div class="stat-label">Medical Specialties</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">Free</div>
+      <div class="stat-label">Matching Service</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">24h</div>
+      <div class="stat-label">Response Time</div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="section" id="how">
+  <div class="section-tag">Simple Process</div>
+  <div class="section-title">Get Connected in 3 Easy Steps</div>
+  <p class="section-sub">No complicated paperwork. No hidden fees. We make accessing world-class Korean healthcare straightforward.</p>
+  <div class="steps-grid">
+    <div class="step-card">
+      <div class="step-num">01</div>
+      <div class="step-icon">📋</div>
+      <h3>Tell Us Your Needs</h3>
+      <p>Fill in a simple inquiry form — your condition, preferred treatment, and budget. Completely free and confidential.</p>
+      <div class="step-arrow">→</div>
+    </div>
+    <div class="step-card">
+      <div class="step-num">02</div>
+      <div class="step-icon">🏥</div>
+      <h3>We Find the Right Hospital</h3>
+      <p>Our team reviews your inquiry and matches you with the most suitable Korean specialists and clinics for your case.</p>
+      <div class="step-arrow">→</div>
+    </div>
+    <div class="step-card">
+      <div class="step-num">03</div>
+      <div class="step-icon">✈️</div>
+      <h3>Book & Visit Korea</h3>
+      <p>Once matched, you connect directly with the hospital to schedule your appointment and plan your medical trip.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SPECIALTIES -->
+<section class="specialties" id="specialties">
+  <div class="section-tag">What We Cover</div>
+  <div class="section-title" style="color:white;">Medical Specialties</div>
+  <p class="section-sub">From cosmetic procedures to complex medical treatments, we connect you with top Korean specialists across all major fields.</p>
+  <div class="spec-grid">
+    <div class="spec-card">
+      <span class="spec-emoji">💆</span>
+      <div class="spec-name">Cosmetic Surgery</div>
+      <div class="spec-desc">Rhinoplasty, Double eyelid, Facial contouring</div>
+    </div>
+    <div class="spec-card">
+      <span class="spec-emoji">✨</span>
+      <div class="spec-name">Skin & Dermatology</div>
+      <div class="spec-desc">Laser treatments, Anti-aging, Skin care</div>
+    </div>
+    <div class="spec-card">
+      <span class="spec-emoji">🔬</span>
+      <div class="spec-name">Health Checkup</div>
+      <div class="spec-desc">Comprehensive screening, Cancer detection</div>
+    </div>
+    <div class="spec-card">
+      <span class="spec-emoji">🌸</span>
+      <div class="spec-name">Fertility (IVF)</div>
+      <div class="spec-desc">IVF, Egg freezing, Fertility preservation</div>
+    </div>
+    <div class="spec-card">
+      <span class="spec-emoji">🦷</span>
+      <div class="spec-name">Dental</div>
+      <div class="spec-desc">Implants, Veneers, Orthodontics</div>
+    </div>
+    <div class="spec-card">
+      <span class="spec-emoji">🦴</span>
+      <div class="spec-name">Orthopedics</div>
+      <div class="spec-desc">Joint replacement, Spine surgery, Sports medicine</div>
+    </div>
+    <div class="spec-card">
+      <span class="spec-emoji">❤️</span>
+      <div class="spec-name">Cardiology</div>
+      <div class="spec-desc">Heart surgery, Cardiac screening</div>
+    </div>
+    <div class="spec-card">
+      <span class="spec-emoji">🌿</span>
+      <div class="spec-name">Korean Medicine</div>
+      <div class="spec-desc">Acupuncture, Herbal therapy, Oriental wellness</div>
+    </div>
+  </div>
+</section>
+
+<!-- WHY KOREA -->
+<section class="section why" id="why">
+  <div class="why-grid">
+    <div>
+      <div class="section-tag">Why Korea?</div>
+      <div class="section-title">World-Class Care at a Fraction of the Cost</div>
+      <div class="why-list">
+        <div class="why-item">
+          <div class="why-icon">🏆</div>
+          <div>
+            <h4>Top-Ranked Medical System</h4>
+            <p>Korea ranks among the world's top 5 for healthcare quality, with internationally accredited hospitals and surgeons.</p>
+          </div>
+        </div>
+        <div class="why-item">
+          <div class="why-icon">💰</div>
+          <div>
+            <h4>30–70% Cost Savings</h4>
+            <p>Compared to the US, UK, or Australia, the same procedures in Korea cost significantly less — without compromising quality.</p>
+          </div>
+        </div>
+        <div class="why-item">
+          <div class="why-icon">🔬</div>
+          <div>
+            <h4>Cutting-Edge Technology</h4>
+            <p>Korean hospitals invest heavily in the latest medical technology, from robotic surgery to advanced diagnostics.</p>
+          </div>
+        </div>
+        <div class="why-item">
+          <div class="why-icon">🌏</div>
+          <div>
+            <h4>International Patient Experience</h4>
+            <p>Major Korean hospitals have dedicated international patient centers with multilingual support and tailored care plans.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="why-visual">
+      <div class="why-badge">
+        <div class="big">Top 5</div>
+        <div class="label">Global Healthcare Ranking</div>
+      </div>
+      <div class="why-badge">
+        <div class="big">70%</div>
+        <div class="label">Average Cost Savings</div>
+      </div>
+      <div class="why-badge">
+        <div class="big">JCI</div>
+        <div class="label">Accredited Hospitals</div>
+      </div>
+      <div class="why-badge">
+        <div class="big">24/7</div>
+        <div class="label">Patient Support</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PARTNERS -->
+<section class="section partners" id="partners">
+  <div class="section-tag">Hospital Network</div>
+  <div class="section-title">Our Partner Hospitals</div>
+  <p class="section-sub">We are actively building partnerships with Korea's leading hospitals and clinics across all specialties.</p>
+  <div class="partners-coming">
+    <div class="coming-icon">🏥</div>
+    <div class="coming-title">Partner Network Coming Soon</div>
+    <p class="coming-sub">We are curating a network of Korea's finest hospitals. In the meantime, send us your inquiry and we'll personally match you with the right specialist.</p>
+    <div class="partner-categories">
+      <span class="partner-tag">Cosmetic Surgery</span>
+      <span class="partner-tag">Dermatology</span>
+      <span class="partner-tag">Fertility Clinics</span>
+      <span class="partner-tag">General Hospitals</span>
+      <span class="partner-tag">Dental Clinics</span>
+      <span class="partner-tag">Wellness Centers</span>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="section faq">
+  <div style="text-align:center; margin-bottom:0.5rem;">
+    <div class="section-tag" style="display:inline-block;">FAQ</div>
+  </div>
+  <div class="section-title" style="text-align:center;">Common Questions</div>
+  <div class="faq-grid">
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">
+        Is the matching service really free? <span>+</span>
+      </div>
+      <div class="faq-a">Yes, completely free for patients. We are compensated by our partner hospitals, so you pay nothing for the matching service itself.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">
+        How long does it take to get matched? <span>+</span>
+      </div>
+      <div class="faq-a">We typically respond within 24 hours on business days. For complex cases, we may take up to 48 hours to find the best match.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">
+        Do I need to speak Korean? <span>+</span>
+      </div>
+      <div class="faq-a">No. Our partner hospitals all have English-speaking staff in their international patient departments. We can also assist with communication during the matching process.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">
+        What if I need help planning my trip to Korea? <span>+</span>
+      </div>
+      <div class="faq-a">While we focus on hospital matching, we're happy to answer general questions about visiting Korea. Many hospitals also provide travel coordination services for international patients.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">
+        Can I get a cost estimate before deciding? <span>+</span>
+      </div>
+      <div class="faq-a">Yes. Once matched, hospitals will provide you with a detailed cost estimate before you commit to anything. There is no obligation to proceed.</div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="section contact-section" id="contact">
+  <div class="section-tag">Get Started</div>
+  <div class="section-title">Send Us Your Inquiry</div>
+  <p class="section-sub">Tell us about your medical needs and we'll find the right Korean hospital for you — for free.</p>
+  <div class="contact-grid">
+    <div class="contact-info">
+      <h3>We're Here to Help</h3>
+      <p>Whether you're exploring options or ready to book, reach out and our team will guide you to the right Korean specialist.</p>
+      <div class="contact-methods">
+        <div class="contact-method">
+          <div class="method-icon">📧</div>
+          <div>
+            <div class="method-label">Email</div>
+            <div class="method-value">info@findclinic.kr</div>
+          </div>
+        </div>
+        <div class="contact-method">
+          <div class="method-icon">💬</div>
+          <div>
+            <div class="method-label">Live Chat</div>
+            <div class="method-value">Available on this page</div>
+          </div>
+        </div>
+        <div class="contact-method">
+          <div class="method-icon">⏱️</div>
+          <div>
+            <div class="method-label">Response Time</div>
+            <div class="method-value">Within 24 hours</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="contact-form">
+      <div class="form-title">Free Hospital Matching Request</div>
+      <div id="inquiry-form">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Full Name *</label>
+            <input type="text" id="name" placeholder="Your name">
+          </div>
+          <div class="form-group">
+            <label>Nationality *</label>
+            <input type="text" id="nationality" placeholder="Your country">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Email Address *</label>
+          <input type="email" id="email" placeholder="your@email.com">
+        </div>
+        <div class="form-group">
+          <label>Medical Specialty Needed *</label>
+          <select id="specialty">
+            <option value="">Select a specialty...</option>
+            <option>Cosmetic Surgery</option>
+            <option>Skin & Dermatology</option>
+            <option>Health Checkup</option>
+            <option>Fertility (IVF)</option>
+            <option>Dental</option>
+            <option>Orthopedics</option>
+            <option>Cardiology</option>
+            <option>Korean Medicine</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Approximate Budget (USD)</label>
+          <select id="budget">
+            <option value="">Select budget range...</option>
+            <option>Under $5,000</option>
+            <option>$5,000 – $15,000</option>
+            <option>$15,000 – $30,000</option>
+            <option>$30,000+</option>
+            <option>Not sure yet</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Tell Us More</label>
+          <textarea id="message" placeholder="Briefly describe your condition or what you're looking for..."></textarea>
+        </div>
+        <button class="submit-btn" onclick="submitForm()">Send My Inquiry →</button>
+      </div>
+      <div class="form-success" id="form-success">
+        <div style="font-size:2.5rem;margin-bottom:1rem;">✅</div>
+        <div style="font-size:1.1rem;font-weight:600;color:var(--navy);margin-bottom:0.5rem;">Inquiry Received!</div>
+        <div style="color:var(--gray);font-size:0.92rem;">We'll get back to you within 24 hours with hospital recommendations tailored to your needs.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand">
+      <span class="logo">Find<span style="color:var(--coral)">Clinic</span> 🔍</span>
+      <p>Korea's trusted medical tourism connector. We match international patients with the right Korean hospitals — free of charge.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Specialties</h4>
+      <a href="#specialties">Cosmetic Surgery</a>
+      <a href="#specialties">Dermatology</a>
+      <a href="#specialties">Fertility / IVF</a>
+      <a href="#specialties">Health Checkup</a>
+      <a href="#specialties">Dental</a>
+    </div>
+    <div class="footer-col">
+      <h4>Company</h4>
+      <a href="#how">How It Works</a>
+      <a href="#why">Why Korea</a>
+      <a href="#partners">Partner Hospitals</a>
+      <a href="#contact">Contact Us</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div>© 2026 FindClinic Korea. All rights reserved.</div>
+    <div>Operated by GoodCaution Co., Ltd.</div>
+  </div>
+</footer>
+
+<!-- CHAT FLOAT -->
+<div class="chat-float" title="Live Chat">💬</div>
+
+<script>
+// Nav scroll
+window.addEventListener('scroll', () => {
+  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 30);
+});
+
+// FAQ toggle
+function toggleFaq(el) {
+  const item = el.parentElement;
+  const isOpen = item.classList.contains('open');
+  document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+  if (!isOpen) item.classList.add('open');
+}
+
+// Mobile menu
+function toggleMenu() {
+  const links = document.querySelector('.nav-links');
+  if (links.style.display === 'flex') {
+    links.style.display = 'none';
+  } else {
+    links.style.cssText = 'display:flex;flex-direction:column;position:absolute;top:70px;left:0;right:0;background:white;padding:1.5rem 6%;box-shadow:0 8px 24px rgba(0,0,0,0.1);gap:1.2rem;';
+  }
+}
+
+// Smooth scroll
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    const target = document.querySelector(a.getAttribute('href'));
+    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    // close mobile menu
+    const links = document.querySelector('.nav-links');
+    if (window.innerWidth < 640) links.style.display = 'none';
+  });
+});
+
+// Form submit
+function submitForm() {
+  const name = document.getElementById('name').value.trim();
+  const email = document.getElementById('email').value.trim();
+  const specialty = document.getElementById('specialty').value;
+  if (!name || !email || !specialty) {
+    alert('Please fill in Name, Email, and Specialty.');
+    return;
+  }
+  // TODO: replace FC_SHEET_URL with Google Apps Script endpoint
+  const FC_SHEET_URL = 'FC_SHEET_URL';
+  const data = {
+    name, email, specialty,
+    nationality: document.getElementById('nationality').value,
+    budget: document.getElementById('budget').value,
+    message: document.getElementById('message').value,
+    date: new Date().toISOString()
+  };
+  if (FC_SHEET_URL !== 'FC_SHEET_URL') {
+    fetch(FC_SHEET_URL, { method:'POST', body: JSON.stringify(data) });
+  }
+  document.getElementById('inquiry-form').style.display = 'none';
+  document.getElementById('form-success').style.display = 'block';
+}
+
+// Animate on scroll
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) e.target.style.opacity = '1', e.target.style.transform = 'translateY(0)';
+  });
+}, { threshold: 0.1 });
+document.querySelectorAll('.step-card, .spec-card, .why-item, .why-badge').forEach(el => {
+  el.style.cssText += 'opacity:0;transform:translateY(20px);transition:opacity 0.5s,transform 0.5s;';
+  observer.observe(el);
+});
+</script>
+</body>
+</html>
